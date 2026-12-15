@@ -1,0 +1,10 @@
+# Dados pessoais e chave da candidatura: nunca enviar
+/candidatura/conteudo.html
+/candidatura/chave.txt
+
+# Vídeos originais (pesados; o site usa as versões em site/videos)
+/*.MOV
+/*.mov
+/*.mp4
+
+.claude/
