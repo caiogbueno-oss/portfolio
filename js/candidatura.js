@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
 async function abre(chave) {
-  const d = await (await fetch("dados.json")).json();
+  const d = await (await fetch("dados.json", { cache: "no-store" })).json();
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(chave), "PBKDF2", false, ["deriveKey"]);
   const k = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(d.sal), iterations: d.voltas }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(d.iv) }, k, bytes(d.txt)));
