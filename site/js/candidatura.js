@@ -23,6 +23,11 @@ function monta(html) {
     cine.showModal();
     v.play().catch(() => {});
   });
+  $("#conteudo").addEventListener("click", e => {
+    const l = e.target.closest('a[href^="#"]'); if (!l) return;
+    e.preventDefault();
+    document.getElementById(l.hash.slice(1))?.scrollIntoView();
+  });
   const zap = CONTATO.whatsapp.replace(/\D/g, "");
   if (zap) {
     const a = document.createElement("a");
@@ -41,17 +46,19 @@ async function tenta(chave) {
   erro.textContent = "";
   if (!window.crypto?.subtle) { erro.textContent = "Abra esta página por um endereço https."; return; }
   $("#porta").classList.add("abrindo");
-  try { monta(await abre(chave.trim())); scrollTo(0, 0); }
+  try { const html = await abre(chave.trim()); if (aberta) return; aberta = true; monta(html); scrollTo(0, 0); }
   catch (e) {
     $("#porta").classList.remove("abrindo");
     erro.textContent = e instanceof TypeError ? "Não foi possível carregar a página. Verifique a conexão e tente de novo." : "Chave incorreta. Confira e tente de novo.";
   }
 }
 $("#porta").addEventListener("submit", e => { e.preventDefault(); tenta($("#chave").value); });
-/* Link direto: a parte após o # não é enviada ao servidor e sai do endereço assim que é lida. */
-if (location.hash.startsWith("#k=")) {
-  const k = decodeURIComponent(location.hash.slice(3));
-  history.replaceState(null, "", location.pathname);
-  tenta(k);
+/* Link direto: a parte após o # não é enviada ao servidor. Fica no endereço para que atualizar ou copiar o link continue funcionando. */
+let aberta = false;
+function peloLink() {
+  if (aberta || !location.hash.startsWith("#k=")) return;
+  tenta(decodeURIComponent(location.hash.slice(3)));
 }
+addEventListener("hashchange", peloLink);
+peloLink();
 }
